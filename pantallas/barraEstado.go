@@ -3,6 +3,8 @@ package pantallas
 import (
 	"fmt"
 
+	"finca/version"
+
 	"github.com/diamondburned/gotk4/pkg/gtk/v4"
 )
 
@@ -23,10 +25,13 @@ func CrearBarraEstado(id int, nombre string) *BarraEstado {
 
 	lblUsuario := gtk.NewLabel(fmt.Sprintf("👤 %s (%d)", nombre, id))
 	lblReloj := gtk.NewLabel("🕒 --:--")
+	lblVersion := gtk.NewLabel("v" + version.Version)
+	lblVersion.SetTooltipText("Versión de Finca")
 
 	barra.Append(lblAyuda)
 	barra.Append(lblUsuario)
 	barra.Append(lblReloj)
+	barra.Append(lblVersion)
 
 	return &BarraEstado{
 		Contenedor: barra,

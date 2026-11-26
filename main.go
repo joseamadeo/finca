@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"finca/db"
 	"finca/pantallas"
+	"finca/version"
 	"fmt"
 	"os"
 	"time"
@@ -24,17 +25,16 @@ var lblReloj *gtk.Label
 
 func main() {
 	// Solo en Windows para limpiar la consola de logs de drivers
-  if os.Getenv("DEBUG_MODE") != "true" {
-    os.Stderr, _ = os.Open(os.DevNull)
-  }
+	if os.Getenv("DEBUG_MODE") != "true" {
+		os.Stderr, _ = os.Open(os.DevNull)
+	}
 	// Silencia los logs de GDK (Vulkan, Gl, etc.)
 	os.Setenv("GDK_DEBUG", "")
 	os.Setenv("GLIB_DEBUG", "")
 	// Opcional: si querés ocultar todos los mensajes de GLib/GTK
 	os.Setenv("G_MESSAGES_DEBUG", "none")
 	// Forzar renderizado por software (desactiva Vulkan/GL)
-  os.Setenv("GSK_RENDERER", "cairo")
-
+	os.Setenv("GSK_RENDERER", "cairo")
 
 	// 1. Crear la aplicación
 	app := gtk.NewApplication("com.jas.finca", gio.ApplicationFlagsNone)
@@ -51,10 +51,10 @@ func main() {
 	}
 }
 
-func loadCss() func() { 
+func loadCss() func() {
 	return func() {
 		cssProvider := gtk.NewCSSProvider()
-		cssProvider.LoadFromString(cssData) 
+		cssProvider.LoadFromString(cssData)
 		gtk.StyleContextAddProviderForDisplay(
 			gdk.DisplayGetDefault(),
 			cssProvider,
@@ -76,19 +76,19 @@ func activate(app *gtk.Application) {
 		// Forzamos a GTK a buscar en tu carpeta local 'share/icons'
 		iconTheme := gtk.IconThemeGetForDisplay(display)
 		iconTheme.AddSearchPath("share\\icons")
-	}else{
+	} else {
 		fmt.Println("**** No se pudo obtener el display para configurar los iconos.")
 	}
 
 	// Mostrar la ventana de login
-	pantallas.ShowLogin(app ,func(id int, nombre string) {
+	pantallas.ShowLogin(app, func(id int, nombre string) {
 		usuarioActualID = id
 		usuarioActualNombre = nombre
 		loadCss()() // Cargar el CSS después del login exitoso
 		// 1 - Crear la ventana principal
 		win := gtk.NewApplicationWindow(app)
 
-		win.SetTitle("Sistema de Gestión Finca")
+		win.SetTitle("Sistema de Gestión Finca v" + version.Version)
 		win.SetDefaultSize(800, 700)
 		win.SetShowMenubar(true)
 
@@ -112,7 +112,7 @@ func activate(app *gtk.Application) {
 			}
 			for {
 				hora, err := con.GetFechaServidor()
-					if err == nil {
+				if err == nil {
 					glib.IdleAdd(func() {
 						barraObj.LblReloj.SetText("🕒 " + hora)
 					})

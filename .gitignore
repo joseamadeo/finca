@@ -36,3 +36,17 @@ vendor/
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# ---- Datos y volcados de la finca (no versionar) ----
+*.sql
+migracion_*.txt
+reparacion_*.txt
+tarifas_cuentas_desde_ods.txt
+
+# ---- Herramientas locales ----
+abrir-opencode.ps1
+
+# ---- Salidas generadas ----
+*.pdf
+/informes/
+/Informes Finca/

@@ -170,3 +170,47 @@ barraEstado {
     padding: 5px; /* Espaciado interno */
     border-top: 1px solid #dee2e6; /* Línea superior para separar del contenido */
 }
+
+/*
+ * ======================================================
+ * CABECERA DE LA TABLA (ColumnView)
+ * ======================================================
+ */
+
+columnview > header {
+    background-image: none;
+    background-color: #c9ced4; /* Gris más notorio para resaltar la cabecera */
+    border-bottom: 1px solid #aeb5bc;
+}
+
+/* Se pinta también cada botón de la cabecera para que el tema no tape el fondo */
+columnview > header button {
+    background-image: none;
+    background-color: #c9ced4;
+}
+
+columnview > header button:hover {
+    background-color: #b7bec6;
+}
+
+columnview > header button,
+columnview > header button label {
+    font-weight: bold;
+}
+
+/*
+ * Obreros inactivos: fondo naranja claro y texto marrón suave en toda la
+ * fila, para que se distinga mejor del resto. La clase la pone
+ * aplicarEstiloInactivosObreros en el label de cada celda; por eso se
+ * expande el label al ancho y alto de la celda.
+ */
+label.obrero-inactivo {
+    background-image: none;
+    background-color: #ffe9cc;
+    color: #9a5b00;
+}
+
+columnviewcell:selected label.obrero-inactivo {
+    background-color: #ffd8a8;
+    color: #8a4b00;
+}

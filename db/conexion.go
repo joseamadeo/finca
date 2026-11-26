@@ -8,28 +8,29 @@ import (
 	_ "github.com/go-sql-driver/mysql"
 )
 
+const (
+	dbUsuario  = "root"
+	dbClave    = "total"
+	dbServidor = "localhost"
+	dbBase     = "finca"
+)
+
 // Conexion estructura que emula tu clase C#
 type Conexion struct {
 	db *sql.DB
 }
 
 var (
-	instance *Conexion
-	once     sync.Once
+	instance  *Conexion
+	once      sync.Once
 	connError error
 )
 
 // GetInstance implementa el patrón Singleton (reemplaza al lock de C#)
 func GetInstance() (*Conexion, error) {
 	once.Do(func() {
-		// Configuración (podés usar variables de entorno aquí)
-		usuario := "root"
-		clave := "total"
-		servidor := "localhost"
-		base := "finca"
+		dsn := fmt.Sprintf("%s:%s@tcp(%s)/%s?parseTime=true", dbUsuario, dbClave, dbServidor, dbBase)
 
-		dsn := fmt.Sprintf("%s:%s@tcp(%s)/%s?parseTime=true", usuario, clave, servidor, base)
-		
 		db, err := sql.Open("mysql", dsn)
 		if err != nil {
 			connError = fmt.Errorf("error de configuración: %v", err)
@@ -38,7 +39,7 @@ func GetInstance() (*Conexion, error) {
 
 		// Verificar la conexión inicial
 		if err := db.Ping(); err != nil {
-			connError = fmt.Errorf("no se pudo conectar al servidor %s: %v", servidor, err)
+			connError = fmt.Errorf("no se pudo conectar al servidor %s: %v", dbServidor, err)
 			return
 		}
 
@@ -47,7 +48,9 @@ func GetInstance() (*Conexion, error) {
 	if connError != nil {
 		// Reseteamos el 'once' para que el usuario pueda reintentar si arregla la DB
 		// (Opcional, pero recomendado en apps de escritorio)
-		if instance == nil { once = sync.Once{} } 
+		if instance == nil {
+			once = sync.Once{}
+		}
 		return nil, connError
 	}
 	return instance, nil
@@ -60,6 +63,20 @@ func (c *Conexion) Transaccion(sqlStr string) error {
 		return fmt.Errorf("error en comando sql: %s - %v", sqlStr, err)
 	}
 	return nil
+}
+
+// TransaccionID ejecuta un comando que no devuelve filas y devuelve el id
+// generado por AUTO_INCREMENT (LAST_INSERT_ID de la misma conexión).
+func (c *Conexion) TransaccionID(sqlStr string) (int64, error) {
+	res, err := c.db.Exec(sqlStr)
+	if err != nil {
+		return 0, fmt.Errorf("error en comando sql: %s - %v", sqlStr, err)
+	}
+	id, err := res.LastInsertId()
+	if err != nil {
+		return 0, fmt.Errorf("error obteniendo el id generado: %v", err)
+	}
+	return id, nil
 }
 
 // MultipleTransaccion maneja un slice de queries dentro de una transacción real
@@ -112,6 +129,11 @@ func (c *Conexion) MuestraDatosDT(consulta string) ([]map[string]interface{}, er
 		}
 		result = append(result, rowMap)
 	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
 	return result, nil
 }
 
@@ -127,7 +149,7 @@ func (c *Conexion) GetFechaServidor() (string, error) {
 	var fechaHora string
 	// Usamos DATE_FORMAT para recibirlo ya como un string amigable
 	query := "SELECT DATE_FORMAT(NOW(), '%d/%m/%Y %H:%i') as fecha"
-	
+
 	err := c.db.QueryRow(query).Scan(&fechaHora)
 	if err != nil {
 		return "", fmt.Errorf("error al obtener hora del servidor: %v", err)
